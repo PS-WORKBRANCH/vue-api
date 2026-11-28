@@ -8,8 +8,8 @@
   <div>
     My site
 
-    <RouterLink to="dashboard">DAAAAASH</RouterLink>
-    <RouterLink to="posts">POOOOOOST</RouterLink>
+    <RouterLink class="text-sky-400" to="dashboard">DAAAAASH</RouterLink>
+    <RouterLink class="text-red-400" to="posts">POOOOOOST</RouterLink>
 
   </div>
 
