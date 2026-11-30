@@ -1,15 +1,20 @@
+<script setup>
+defineOptions({
+  name: 'Index'
+})
 
 
-<script setup></script>
+import AdminLayout from '@/layouts/AdminLayout.vue';
 
+</script>
 
 <template>
-
+  <AdminLayout>
     <div>
-        <h1>DASHBOARD</h1>
-        <h1>DASHBOARD</h1>
-    </div>
+      <h1>Admin DASHBOARD</h1>
+      
+    </div></AdminLayout
+  >
 </template>
-
 
 <style scoped></style>
