@@ -32,6 +32,14 @@ const getPosts = async () => {
     <div class="mb-4">
       <h3>ADMIN POSTS</h3>
     </div>
+    <div class="mb-4">
+      <RouterLink :to="{name: 'admin.posts.create'}"
+        
+        class="inline-block px-3 py-4 bg-sky-600 border border-sky-700 text-white"
+        >Create POST</RouterLink 
+      >
+    </div>
+
     <div>
       <div>
         <table class="w-full border-gray-200">
@@ -58,7 +66,11 @@ const getPosts = async () => {
                 {{ post.content }}
               </td>
               <td class="bg-white border-b border-gray-20 text-left p-2">
-               <RouterLink :to="{name: 'admin.posts.show', params: {id: post.id}}"> {{ post.title }}</RouterLink>
+                <RouterLink
+                  :to="{ name: 'admin.posts.show', params: { id: post.id } }"
+                >
+                  {{ post.title }}</RouterLink
+                >
               </td>
               <td class="bg-white border-b border-gray-20 text-left p-2">
                 <!-- {{ post.title }} -->
