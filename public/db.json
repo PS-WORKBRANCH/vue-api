@@ -1,12 +1,12 @@
 {
     "posts": [
         {
-            "id": 1,
+            "id": "1",
             "title": "MY TITLE",
             "content": "MY CONTENT"
         },
         {
-            "id": 2,
+            "id": "2",
             "title": "MY TITLE2",
             "content": "MY CONTENT2"
         }

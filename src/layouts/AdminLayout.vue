@@ -13,7 +13,7 @@ defineOptions({
 
   <section class="flex">
     <aside class="bg-gray-700 w-1/4 text-white">ASIDE</aside>
-    <article class="bg-gray-600 w-3/4 p-4 text-white">
+    <article class="bg-gray-100 w-3/4 p-4">
       <slot />
     </article>
   </section>
