@@ -13,7 +13,7 @@ const getPost = async () => {
   try {
     // Используем относительный путь от корня сайта
     // console.log(route.params.id);
-    const response = await fetch("/db.json");
+    const response = await fetch(`https://gdjkmfc-m2.prof.ru//api/posts/${route.params.id}`);
     
     if (!response.ok) {
       throw new Error(`Response status: ${response.status}`);
@@ -23,7 +23,7 @@ const getPost = async () => {
     // console.log(data);
     // Если в db.json структура { "posts": [...] }, пишем data.posts
     // Если там сразу массив [...], пишем просто data
-    post.value = data.posts.find((item) => item.id === String(route.params.id));
+    post.value = data;
     // console.log(post.value);
     
 

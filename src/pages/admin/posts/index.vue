@@ -9,7 +9,11 @@ onMounted(() => {
 const getPosts = async () => {
   try {
     // Используем относительный путь от корня сайта
-    const response = await fetch("/db.json");
+    const response = await fetch("https://gdjkmfc-m2.prof.ru/api/posts", {
+      headers: {
+        Accept: "application/json",
+      },
+    });
 
     if (!response.ok) {
       throw new Error(`Response status: ${response.status}`);
@@ -20,7 +24,7 @@ const getPosts = async () => {
     // Если там сразу массив [...], пишем просто data
     posts.value = data.posts || data;
 
-    console.log(posts.value);
+    // console.log(posts.value);
   } catch (error) {
     console.error("Ошибка:", error.message);
   }
