@@ -25,15 +25,15 @@ const a = ref(0);
 //   }
 // );
 
-// watchEffect(() => {
-//   isAdmin.value = Boolean(route.meta?.isAdmin);
+watchEffect(() => {
+  isAdmin.value = Boolean(route.meta?.isAdmin);
    
-//   if (a.value >= 0){
-//     a.value++
-//     console.log(a.value);
+  // if (a.value >= 0){
+  //   a.value++
+  //   console.log(a.value);
     
-//   }
-// });
+  // }
+});
 </script>
 
 <template>
