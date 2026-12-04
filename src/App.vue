@@ -1,6 +1,6 @@
 <script setup>
 import AdminLayout from "@/layouts/AdminLayout.vue";
-import { ref } from "vue";
+import { ref, watch, watchEffect } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import ClientLayout from "./layouts/ClientLayout.vue";
 
@@ -11,10 +11,29 @@ defineOptions({
 const router = useRouter();
 const route = useRoute();
 const isAdmin = ref(false);
+const a = ref(0);
+// watch(
+//   () => route.meta,
+//   (newVal, oldVal) => {
+//     console.log('newVal => ', newVal);
+//     console.log('oldVal => ', oldVal);
+    
+//   },
+//   {
+//     // deep: true,
+//     immediate: true, // чтобы сразу проверял
+//   }
+// );
 
-router.isReady().then(() => {
-  isAdmin.value = route.name.split(".")[0] === 'admin'
-});
+// watchEffect(() => {
+//   isAdmin.value = Boolean(route.meta?.isAdmin);
+   
+//   if (a.value >= 0){
+//     a.value++
+//     console.log(a.value);
+    
+//   }
+// });
 </script>
 
 <template>

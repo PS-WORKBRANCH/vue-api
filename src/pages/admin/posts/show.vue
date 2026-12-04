@@ -1,36 +1,21 @@
 <script setup>
+import { fetchApi, POST_URL } from "@/api-config";
+import { usePostStore } from "@/stores/post";
 import { onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
-const post = ref([]);
+
+
+
 const route = useRoute();
+const postStore = usePostStore();
 
-
-onMounted(() => {
-  getPost();
+onMounted(async () => {
+  await postStore.getPost(route.params.id);
+  console.log(postStore.post.title);
+  
 });
 
-const getPost = async () => {
-  try {
-    // Используем относительный путь от корня сайта
-    // console.log(route.params.id);
-    const response = await fetch(`https://gdjkmfc-m2.prof.ru//api/posts/${route.params.id}`);
-    
-    if (!response.ok) {
-      throw new Error(`Response status: ${response.status}`);
-    }
 
-    const data = await response.json();
-    // console.log(data);
-    // Если в db.json структура { "posts": [...] }, пишем data.posts
-    // Если там сразу массив [...], пишем просто data
-    post.value = data;
-    // console.log(post.value);
-    
-
-  } catch (error) {
-    console.error("Ошибка:", error.message);
-  }
-};
 </script>
 
 <template>
@@ -41,8 +26,8 @@ const getPost = async () => {
     <div>
       <div>
         <div class="bg-white border border-gray-200 p-4">
-          <h3 class="mb-4">{{ post.title }}</h3>
-          <p>{{ post.content }}</p>
+          <h3 class="mb-4">{{ postStore.postTitle }}</h3>
+          <p>{{ postStore.post.content }}</p>
         </div>
       </div>
     </div>

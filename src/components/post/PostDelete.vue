@@ -1,6 +1,7 @@
 <script setup>
 import { inject } from 'vue';
 import TrashSvg from '../media/TrashSvg.vue';
+import { usePostStore } from '@/stores/post.js';
 
 
 const { post } = defineProps({
@@ -11,17 +12,14 @@ const { post } = defineProps({
 })
 const posts = inject('posts');
 
-const deletePost = function (post) {
-    
-    posts.value = posts.value.filter((postItem) => postItem !== post);
-};
+const postStore = usePostStore();
 
 </script>
 
 <template>
 
     <div>
-        <TrashSvg @click="deletePost"></TrashSvg>
+        <TrashSvg @click="postStore.deletePost"></TrashSvg>
         
         
     </div>

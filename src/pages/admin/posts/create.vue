@@ -1,45 +1,13 @@
 <script setup>
+import { API_URL, fetchApi, POST_URL } from "@/api-config";
+import { usePostStore } from "@/stores/post";
 import { onMounted, ref } from "vue";
-import { useRouter } from "vue-router";
-const post = ref({
-  title: "",
-  content: "",
-});
+import { useRoute } from "vue-router";
 
-const router = useRouter();
 
-const storePost = async () => {
-  try {
-    // Используем относительный путь от корня сайта
-    const response = await fetch("https://gdjkmfc-m2.prof.ru/api/posts",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify(post.value),
-      }
-    );
+const route = useRoute();
 
-    if (!response.ok) {
-      throw new Error(`Response status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    console.log("Пост создан в БД", data);
-    post.value = { title: "", content: "" };
-
-    router.push({ name: "admin.posts.index" });
-    // Если в db.json структура { "posts": [...] }, пишем data.posts
-    // Если там сразу массив [...], пишем просто data
-    // post.value = data.posts || data;
-
-    // console.log(post.value);
-  } catch (error) {
-    console.error("Ошибка:", error.message);
-  }
-};
+const postStore = usePostStore();
 </script>
 
 <template>
@@ -50,7 +18,7 @@ const storePost = async () => {
     <div class="bg-white p-4 border border-gray-200">
       <div class="mb-4">
         <input
-          v-model="post.title"
+          v-model="postStore.postTitle"
           type="text"
           placeholder="title"
           class="w-full p-3 border border-gray-200"
@@ -58,13 +26,13 @@ const storePost = async () => {
       </div>
       <div class="mb-4">
         <textarea
-          v-model="post.content"
+          v-model="postStore.post.content"
           placeholder="content"
           class="border border-gray-200 w-full p-3"
         ></textarea>
       </div>
       <div class="mb-4">
-        <a @click="storePost"
+        <a @click="postStore.storePost(route.params.id)"
           
           class="cursor-pointer inline-block px-3 py-4 bg-sky-600 border border-sky-700 text-white"
           >STORE POST</a

@@ -21,7 +21,7 @@ const getPosts = async () => {
     // Если там сразу массив [...], пишем просто data
     posts.value = data.posts || data;
     
-    console.log(posts.value);
+    // console.log(posts.value);
   } catch (error) {
     console.error("Ошибка:", error.message);
   }

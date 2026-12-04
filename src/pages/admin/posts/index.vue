@@ -1,34 +1,15 @@
 <script setup>
 import { onMounted, ref } from "vue";
-const posts = ref([]);
+import PancilSvg from "@/pages/media/PancilSvg.vue";
+import { fetchApi, POST_URL } from "@/api-config";
+import { usePostStore } from "@/stores/post";
+// const posts = ref([]);
 
 onMounted(() => {
-  getPosts();
+  postSotre.getPosts();
 });
 
-const getPosts = async () => {
-  try {
-    // Используем относительный путь от корня сайта
-    const response = await fetch("https://gdjkmfc-m2.prof.ru/api/posts", {
-      headers: {
-        Accept: "application/json",
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`Response status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    // Если в db.json структура { "posts": [...] }, пишем data.posts
-    // Если там сразу массив [...], пишем просто data
-    posts.value = data.posts || data;
-
-    // console.log(posts.value);
-  } catch (error) {
-    console.error("Ошибка:", error.message);
-  }
-};
+const postSotre = usePostStore();
 </script>
 
 <template>
@@ -37,10 +18,10 @@ const getPosts = async () => {
       <h3>ADMIN POSTS</h3>
     </div>
     <div class="mb-4">
-      <RouterLink :to="{name: 'admin.posts.create'}"
-        
+      <RouterLink
+        :to="{ name: 'admin.posts.create' }"
         class="inline-block px-3 py-4 bg-sky-600 border border-sky-700 text-white"
-        >Create POST</RouterLink 
+        >Create POST</RouterLink
       >
     </div>
 
@@ -62,7 +43,7 @@ const getPosts = async () => {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="post in posts">
+            <tr v-for="post in postSotre.posts">
               <td class="bg-white border-b border-gray-20 text-left p-2">
                 {{ post.id }}
               </td>
@@ -70,14 +51,22 @@ const getPosts = async () => {
                 {{ post.content }}
               </td>
               <td class="bg-white border-b border-gray-20 text-left p-2">
-                <RouterLink
-                  :to="{ name: 'admin.posts.show', params: { id: post.id } }"
-                >
-                  {{ post.title }}</RouterLink
-                >
+                <div class="inline-block">
+                  <RouterLink
+                    :to="{ name: 'admin.posts.show', params: { id: post.id } }"
+                  >
+                    {{ post.title }}</RouterLink
+                  >
+                </div>
               </td>
               <td class="bg-white border-b border-gray-20 text-left p-2">
-                <!-- {{ post.title }} -->
+                <div class="flex">
+                  <RouterLink
+                    :to="{ name: 'admin.posts.edit', params: { id: post.id } }"
+                    ,
+                    ><PancilSvg></PancilSvg
+                  ></RouterLink>
+                </div>
               </td>
             </tr>
           </tbody>
