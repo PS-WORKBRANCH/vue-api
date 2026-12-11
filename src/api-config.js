@@ -9,12 +9,13 @@ export const fetchApi = async (url, data = {}) => {
             signal: AbortSignal.timeout(60000),
         };
 
-        if (data?.method === "POST") {
+        if (data?.method === "POST" || data?.method === "PUT" || data?.method === "DELETE") {
             params = {
                 ...params,
                 headers: {
                     "Content-Type": "application/json",
                     Accept: "application/json",
+                    ...data?.headers,
                 },
             }
         }

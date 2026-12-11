@@ -1,7 +1,7 @@
 <script setup>
 import { fetchApi, POST_URL } from "@/api-config";
 import { usePostStore } from "@/stores/post";
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 
@@ -72,7 +72,7 @@ const postStore = usePostStore();
       </div>
       <div class="mb-4">
         <a
-          @click="postStore.updatePost(route.params.id)"
+          @click="postStore.updatePost(route.params.id).then(() => router.push({name: 'admin.posts.index'}))"
           class="cursor-pointer inline-block px-3 py-4 bg-sky-600 border border-sky-700 text-white"
           >UPDATE POST</a
         >

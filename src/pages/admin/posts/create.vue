@@ -18,7 +18,7 @@ const postStore = usePostStore();
     <div class="bg-white p-4 border border-gray-200">
       <div class="mb-4">
         <input
-          v-model="postStore.postTitle"
+          v-model="postStore.post.title"
           type="text"
           placeholder="title"
           class="w-full p-3 border border-gray-200"
