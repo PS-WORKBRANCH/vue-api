@@ -5,6 +5,12 @@ import { RouterLink, useRoute, useRouter } from "vue-router";
 
 const route = useRoute();
 const router = useRouter();
+const ing = ref(ingInit());
+
+const ingInit = () => ({
+  name: null,
+  description: null,
+});
 
 const form = ref({
   name: "",
@@ -14,9 +20,6 @@ const form = ref({
   is_published: true,
   ingredients: [],
 });
-
-const ingName = ref("");
-const ingDesc = ref("");
 
 const errors = ref({});
 
@@ -38,12 +41,10 @@ const addIngredient = () => {
   if (!ingName.value || !ingDesc.value) return;
 
   form.value.ingredients.push({
-    name: ingName.value,
-    description: ingDesc.value,
+    name: ing.value.name,
+    description: ing.value.description,
   });
-
-  ingName.value = "";
-  ingDesc.value = "";
+  ing.value = ingInit();
 };
 
 const removeIngredient = (index) => {
@@ -204,7 +205,7 @@ onMounted(() => {
                     <div class="col-md-7">
                       <label class="form-label" for="ingName">Ингредиент</label>
                       <input
-                        v-model="ingName"
+                        v-model="ing.name"
                         class="form-control"
                         id="ingName"
                         list="ingredientList"
@@ -224,7 +225,7 @@ onMounted(() => {
                     <div class="col-md-5">
                       <label class="form-label" for="ingDesc">Количество</label>
                       <input
-                        v-model="ingDesc"
+                        v-model="ing.description"
                         class="form-control"
                         id="ingDesc"
                         type="text"
