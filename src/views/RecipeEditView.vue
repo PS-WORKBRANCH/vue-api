@@ -1,66 +1,77 @@
 <script setup>
-
-import { fetchApi } from "@/config";
-
+import { fetchApi, formatError } from "@/config";
 import { onMounted, ref } from "vue";
-import { RouterLink, useRoute } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 
 const route = useRoute();
+const router = useRouter();
 
-const recipe = ref();
+const form = ref({
+  name: "",
+  description: "",
+  calorie: "",
+  coocking_time: "",
+  is_published: true,
+  ingredients: [],
+});
+
+const ingName = ref("");
+const ingDesc = ref("");
+
+const errors = ref({});
 
 const loadRecipe = async () => {
   const id = route.params.id;
-
   const response = await fetchApi(`recipes/${id}`);
 
-  recipe.value = response;
+  form.value = {
+    name: response.name,
+    description: response.description,
+    calorie: response.calorie,
+    coocking_time: response.coocking_time,
+    is_published: Boolean(response.is_published),
+    ingredients: response.ingredients || [],
+  };
 };
 
-const form = ref({
-  name: null,
-  description: null,
-  email: null,
-  confirmPassword: null,
-});
-const errors = ref({
-  name: null,
-  password: null,
-  email: null,
-  confirmPassword: null,
-});
+const addIngredient = () => {
+  if (!ingName.value || !ingDesc.value) return;
+
+  form.value.ingredients.push({
+    name: ingName.value,
+    description: ingDesc.value,
+  });
+
+  ingName.value = "";
+  ingDesc.value = "";
+};
+
+const removeIngredient = (index) => {
+  form.value.ingredients.splice(index, 1);
+};
 
 const update = async () => {
-  errors.value = {
-    name: null,
-    password: null,
-    email: null,
-    confirmPassword: null,
-  };
+  errors.value = {};
 
   try {
-    const response = await fetchApi("registration", {
-      method: "POST",
+    const response = await fetchApi(`recipes/${route.params.id}`, {
+      method: "PUT",
       formData: form.value,
     });
 
     if (response?.errors) {
       errors.value = formatError(response.errors);
     } else {
-        router.push("/login")
-        
+      router.push("/my-recipes");
     }
-
   } catch (error) {
     console.log(error.message);
-    
   }
 };
 
 onMounted(() => {
   loadRecipe();
 });
-
 </script>
 
 <template>
@@ -74,35 +85,36 @@ onMounted(() => {
               <h1 class="display-font h2 mb-0">Редактирование рецепта</h1>
             </div>
           </div>
-          <form novalidate enctype="multipart/form-data">
+          <form @submit.prevent="update" novalidate>
             <div class="row g-4">
               <div class="col-lg-7">
                 <div class="row g-3">
                   <div class="col-12">
                     <label class="form-label" for="name">Название</label>
                     <input
+                      v-model="form.name"
+                      :class="{ 'is-invalid': errors.name }"
                       class="form-control"
                       id="name"
                       name="name"
                       type="text"
-                      value="Крем-суп из тыквы"
                     />
-                    <div class="invalid-feedback">
-                      The name field is required
+                    <div class="invalid-feedback" v-if="errors.name">
+                      {{ errors.name }}
                     </div>
                   </div>
                   <div class="col-12">
                     <label class="form-label" for="description">Описание</label>
                     <textarea
+                      v-model="form.description"
+                      :class="{ 'is-invalid': errors.description }"
                       class="form-control"
                       id="description"
                       name="description"
                       rows="4"
-                    >
-Нежный суп с кокосовым молоком, запечённой тыквой и чесноком.</textarea
-                    >
-                    <div class="invalid-feedback">
-                      The description field is required
+                    ></textarea>
+                    <div class="invalid-feedback" v-if="errors.description">
+                      {{ errors.description }}
                     </div>
                   </div>
                   <div class="col-md-6">
@@ -110,15 +122,16 @@ onMounted(() => {
                       >Калорийность, ккал</label
                     >
                     <input
+                      v-model="form.calorie"
+                      :class="{ 'is-invalid': errors.calorie }"
                       class="form-control"
                       id="calorie"
                       name="calorie"
                       type="number"
                       min="0"
-                      value="180"
                     />
-                    <div class="invalid-feedback">
-                      The calorie must be an integer
+                    <div class="invalid-feedback" v-if="errors.calorie">
+                      {{ errors.calorie }}
                     </div>
                   </div>
                   <div class="col-md-6">
@@ -126,67 +139,27 @@ onMounted(() => {
                       >Время приготовления, мин</label
                     >
                     <input
+                      v-model="form.coocking_time"
+                      :class="{ 'is-invalid': errors.coocking_time }"
                       class="form-control"
                       id="coocking_time"
                       name="coocking_time"
                       type="number"
                       min="1"
-                      value="35"
                     />
-                    <div class="invalid-feedback">
-                      Укажите время приготовления в минутах.
-                    </div>
-                  </div>
-                  <div class="col-12">
-                    <div class="row g-3 mb-3">
-                      <div class="col-md-6">
-                        <div class="surface-card h-100">
-                          <div class="small text-secondary mb-2">
-                            Предыдущее изображение
-                          </div>
-                          <img
-                            src="@/assets/img/dish-hero.svg"
-                            class="preview-image border"
-                            alt="Прежнее изображение"
-                          />
-                        </div>
-                      </div>
-                      <div class="col-md-6">
-                        <div class="surface-card h-100">
-                          <div class="small text-secondary mb-2">
-                            Новое изображение
-                          </div>
-                          <img
-                            src="@/assets/img/dish-card-3.svg"
-                            class="preview-image border"
-                            alt="Новое изображение"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                    <label class="form-label" for="image"
-                      >Новое изображение</label
-                    >
-                    <input
-                      class="form-control"
-                      id="image"
-                      name="image"
-                      type="file"
-                      accept="image/jpeg,image/png"
-                    />
-                    <div class="invalid-feedback">
-                      The image must be a file of type: jpg, jpeg, png
+                    <div class="invalid-feedback" v-if="errors.coocking_time">
+                      {{ errors.coocking_time }}
                     </div>
                   </div>
                   <div class="col-12">
                     <div class="form-check form-switch">
                       <input
+                        v-model="form.is_published"
                         class="form-check-input"
                         type="checkbox"
                         role="switch"
                         id="is_published"
                         name="is_published"
-                        checked
                       />
                       <label class="form-check-label" for="is_published"
                         >Опубликован</label
@@ -200,44 +173,19 @@ onMounted(() => {
                   <h2 class="h5 mb-3">Ингредиенты рецепта</h2>
                   <div class="d-flex flex-column gap-2 mb-3">
                     <div
+                      v-for="(item, index) in form.ingredients"
+                      :key="index"
                       class="ingredient-row d-flex justify-content-between align-items-center"
                     >
                       <div>
-                        <strong>Тыква</strong>
-                        <div class="small text-secondary">600 г</div>
+                        <strong>{{ item.name }}</strong>
+                        <div class="small text-secondary">
+                          {{ item.description }}
+                        </div>
                       </div>
                       <button
                         type="button"
-                        class="btn btn-sm p-0 border-0 text-danger"
-                        aria-label="Убрать"
-                      >
-                        <i class="bi bi-x-circle fs-5"></i>
-                      </button>
-                    </div>
-                    <div
-                      class="ingredient-row d-flex justify-content-between align-items-center"
-                    >
-                      <div>
-                        <strong>Кокосовое молоко</strong>
-                        <div class="small text-secondary">200 мл</div>
-                      </div>
-                      <button
-                        type="button"
-                        class="btn btn-sm p-0 border-0 text-danger"
-                        aria-label="Убрать"
-                      >
-                        <i class="bi bi-x-circle fs-5"></i>
-                      </button>
-                    </div>
-                    <div
-                      class="ingredient-row d-flex justify-content-between align-items-center"
-                    >
-                      <div>
-                        <strong>Чеснок</strong>
-                        <div class="small text-secondary">2 зубчика</div>
-                      </div>
-                      <button
-                        type="button"
+                        @click="removeIngredient(index)"
                         class="btn btn-sm p-0 border-0 text-danger"
                         aria-label="Убрать"
                       >
@@ -245,13 +193,18 @@ onMounted(() => {
                       </button>
                     </div>
                   </div>
-                  <div class="invalid-feedback mb-2">
-                    The ingredients field is required
+                  <div
+                    class="invalid-feedback mb-2"
+                    :class="{ 'd-block': errors.ingredients }"
+                    v-if="errors.ingredients"
+                  >
+                    {{ errors.ingredients }}
                   </div>
                   <div class="row g-3">
                     <div class="col-md-7">
                       <label class="form-label" for="ingName">Ингредиент</label>
                       <input
+                        v-model="ingName"
                         class="form-control"
                         id="ingName"
                         list="ingredientList"
@@ -271,6 +224,7 @@ onMounted(() => {
                     <div class="col-md-5">
                       <label class="form-label" for="ingDesc">Количество</label>
                       <input
+                        v-model="ingDesc"
                         class="form-control"
                         id="ingDesc"
                         type="text"
@@ -280,6 +234,7 @@ onMounted(() => {
                     <div class="col-12">
                       <button
                         type="button"
+                        @click="addIngredient"
                         class="btn btn-outline-primary rounded-pill w-100"
                       >
                         <i class="bi bi-plus-lg"></i> Добавить ингредиент
@@ -296,7 +251,8 @@ onMounted(() => {
               >
                 Сохранить изменения
               </button>
-              <RouterLink to="/my-recipes"
+              <RouterLink
+                to="/my-recipes"
                 class="btn btn-outline-secondary rounded-pill px-4 d-flex align-items-center"
                 >Отмена</RouterLink
               >
@@ -307,5 +263,3 @@ onMounted(() => {
     </div>
   </div>
 </template>
-
-<style></style>

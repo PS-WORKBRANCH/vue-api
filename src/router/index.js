@@ -58,7 +58,7 @@ const routes = [
     },
   },
   {
-    path: "/recipe-create/:id",
+    path: "/recipe-create",
     name: "recipe-create",
     component: () => import("../views/RecipeCreateView.vue"),
     meta: {

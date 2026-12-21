@@ -2,8 +2,10 @@
 import { fetchApi } from "@/config";
 
 import { onMounted, ref } from "vue";
-import { RouterLink, useRoute } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 
+
+const router = useRouter();
 const route = useRoute();
 
 const recipe = ref();
@@ -15,6 +17,15 @@ const loadRecipe = async () => {
 
   recipe.value = response;
 };
+
+
+const removeRecipe = async () => {
+  await fetchApi(`recipes/${recipe.value.id}`, {
+    method: "DELETE",
+  });
+  router.push("/my-recipes");
+};
+
 
 onMounted(() => {
   loadRecipe();
@@ -49,7 +60,7 @@ onMounted(() => {
             </div>
             <div class="metric-chip">
               <small>Создан</small
-              ><strong>{{ recipe.created_at.slice(0, 10) }}</strong>
+              ><strong>{{ recipe.created_at?.slice(0, 10) }}</strong>
             </div>
           </div>
           <h2 class="h5 mb-3">Ингредиенты</h2>
@@ -62,7 +73,7 @@ onMounted(() => {
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(item, index) in recipe.ingredients">
+                <tr v-for="(item, index) in recipe.ingredients" :key="index">
                   <td>{{ item.name }}</td>
                   <td>{{ item.description }} {{ item.unit || "" }}</td>
                 </tr>
@@ -85,8 +96,7 @@ onMounted(() => {
             <button
               class="btn btn-outline-danger rounded-pill"
               type="button"
-              data-bs-toggle="modal"
-              data-bs-target="#deleteModal"
+              @click="removeRecipe"
             >
               <i class="bi bi-trash"></i> Удалить
             </button>
@@ -96,5 +106,6 @@ onMounted(() => {
     </div>
   </div>
 </template>
+
 
 <style></style>

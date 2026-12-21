@@ -9,12 +9,13 @@ export const userToken = ref(localStorage.getItem("token"));
 export const fetchApi = async (url, data = {}) => {
   try {
     let body;
+    const headers = {};
 
-    const headers = {
-      "Content-Type": "application/json",
-    };
-
-    if (data.formData) {
+    if (data.formData instanceof FormData) {
+      
+      body = data.formData;
+    } else if (data.formData) {
+      headers["Content-Type"] = "application/json";
       body = JSON.stringify(data.formData);
     }
 
@@ -22,25 +23,23 @@ export const fetchApi = async (url, data = {}) => {
       headers.Authorization = `Bearer ${userToken.value}`;
     }
 
-    console.log({
-      body,
-      headers,
-      method: data.method,
-    });
-    
     const response = await fetch(`${URL_API}/${url}`, {
       body,
       headers,
       method: data.method,
     });
 
-    const json = await response.json();
+    if (response.status === 204) {
+      return { success: true };
+    }
 
-    return json;
+    return await response.json();
   } catch (error) {
     throw new Error(error.message);
   }
 };
+
+
 
 export const formatError = (errors) => {
   const result = {};

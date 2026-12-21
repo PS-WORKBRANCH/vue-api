@@ -83,6 +83,12 @@ const goLink = async (page) => {
 const goFirst = async () => {
   await loadRecipes(response.value.first_page_url);
 };
+const removeRecipe = async (id) => {
+  await fetchApi(`recipes/${id}`, {
+    method: "DELETE",
+  });
+  await loadRecipes();
+};
 
 // const goLast = () => {
 //   if (response.value) {
@@ -109,28 +115,29 @@ onMounted(async () => {
           <div class="kicker mb-2">My recipes</div>
           <h1 class="display-font h2 mb-2">Ваши публикации</h1>
           <p class="text-secondary mb-0">
-            Редактируйте и удаляйте свои рецепты. Перед удалением показывается
-            подтверждение.
+            Редактируйте и удаляйте свои рецепты.
           </p>
         </div>
         <RouterLink
           to="/recipe-create"
           class="btn btn-primary rounded-pill px-4"
-          href="recipe-create.html"
           ><i class="bi bi-plus-lg"></i> Добавить рецепт</RouterLink
         >
       </div>
     </section>
-    <div class="row g-4 mt-1">
-      <div class="col-md-6" v-for="recipe in recipes">
+
+    <div class="row g-4 mt-1" v-if="recipes.length">
+      <div class="col-md-6" v-for="recipe in recipes" :key="recipe.id">
         <article class="surface-card recipe-card h-100">
-          <img src="@/assets/img/dish-hero.svg" alt="Крем-суп из тыквы" />
+          <img
+            :src="recipe.image_url || '@/assets/img/dish-hero.svg'"
+            :alt="recipe.name"
+          />
           <div class="pt-3">
             <div
               class="d-flex justify-content-between align-items-start gap-3 mb-2"
             >
-            
-            <h2 class="h4 mb-0">{{ recipe.name }}</h2>
+              <h2 class="h4 mb-0">{{ recipe.name }}</h2>
             </div>
             <p class="text-secondary card-desc">
               {{ recipe.description }}
@@ -152,8 +159,7 @@ onMounted(async () => {
               <button
                 class="btn btn-outline-danger rounded-pill"
                 type="button"
-                data-bs-toggle="modal"
-                data-bs-target="#deleteModal"
+                @click="removeRecipe(recipe.id)"
               >
                 <i class="bi bi-trash"></i> Удалить
               </button>
@@ -162,21 +168,10 @@ onMounted(async () => {
         </article>
       </div>
     </div>
-    <nav class="mt-4" aria-label="Страницы">
-      <ul class="pagination justify-content-center">
-        <li class="page-item disabled"><span class="page-link">«</span></li>
-        <li class="page-item active" aria-current="page">
-          <span class="page-link">1</span>
-        </li>
-        <li class="page-item"><a class="page-link" href="#">2</a></li>
-        <li class="page-item"><a class="page-link" href="#">»</a></li>
-      </ul>
-      <p class="text-center small text-secondary mb-0">Показаны 1–5 из 6</p>
-    </nav>
-    <div class="surface-card empty-state mt-4 d-none">
+
+    <div v-else class="surface-card empty-state mt-4">
       <i class="bi bi-journal-plus"></i>У вас пока нет рецептов
     </div>
   </div>
 </template>
-
 <style></style>
