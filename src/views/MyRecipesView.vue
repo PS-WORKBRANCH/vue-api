@@ -1,6 +1,7 @@
 <script setup>
+import ModalDialog from "@/componetns/ModalDialog.vue";
 import { fetchApi } from "@/config";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 
 const recipes = ref([]);
 const response = ref(null);
@@ -83,12 +84,26 @@ const goLink = async (page) => {
 const goFirst = async () => {
   await loadRecipes(response.value.first_page_url);
 };
-const removeRecipe = async (id) => {
-  await fetchApi(`recipes/${id}`, {
-    method: "DELETE",
-  });
-  await loadRecipes();
+const modalIsOpen = ref(false);
+const isDelete = ref(false);
+const deleteId = ref(null);
+
+const openDeleteModal = (id) => {
+  deleteId.value = id;
+  isDelete.value = false;
+  modalIsOpen.value = true;
 };
+
+watch(isDelete, async (val) => {
+  if (val && deleteId.value) {
+    await fetchApi(`recipes/${deleteId.value}`, {
+      method: "DELETE",
+    });
+    deleteId.value = null;
+    isDelete.value = false;
+    await loadRecipes();
+  }
+});
 
 // const goLast = () => {
 //   if (response.value) {
@@ -115,7 +130,8 @@ onMounted(async () => {
           <div class="kicker mb-2">My recipes</div>
           <h1 class="display-font h2 mb-2">Ваши публикации</h1>
           <p class="text-secondary mb-0">
-            Редактируйте и удаляйте свои рецепты.
+            Редактируйте и удаляйте свои рецепты. Перед удалением показывается
+            подтверждение.
           </p>
         </div>
         <RouterLink
@@ -159,7 +175,7 @@ onMounted(async () => {
               <button
                 class="btn btn-outline-danger rounded-pill"
                 type="button"
-                @click="removeRecipe(recipe.id)"
+                @click="openDeleteModal(recipe.id)"
               >
                 <i class="bi bi-trash"></i> Удалить
               </button>
@@ -172,6 +188,9 @@ onMounted(async () => {
     <div v-else class="surface-card empty-state mt-4">
       <i class="bi bi-journal-plus"></i>У вас пока нет рецептов
     </div>
+
+    <ModalDialog v-model="modalIsOpen" v-model:isDelete="isDelete" />
   </div>
 </template>
+
 <style></style>

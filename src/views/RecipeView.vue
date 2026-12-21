@@ -1,14 +1,18 @@
 <script setup>
+import ModalDialog from "@/componetns/ModalDialog.vue";
 import { fetchApi } from "@/config";
+import { useUserStore } from "@/stores/user";
 
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
-
 
 const router = useRouter();
 const route = useRoute();
-
+const modalIsOpen = ref(false);
+const isDelete = ref(false);
 const recipe = ref();
+const userStore = useUserStore();
+
 
 const loadRecipe = async () => {
   const id = route.params.id;
@@ -18,14 +22,15 @@ const loadRecipe = async () => {
   recipe.value = response;
 };
 
-
-const removeRecipe = async () => {
-  await fetchApi(`recipes/${recipe.value.id}`, {
-    method: "DELETE",
-  });
-  router.push("/my-recipes");
-};
-
+// Следим за нажатием "Да, удалить" в модалке
+watch(isDelete, async (val) => {
+  if (val && recipe.value) {
+    await fetchApi(`recipes/${recipe.value.id}`, {
+      method: "DELETE",
+    });
+    router.push("/my-recipes");
+  }
+});
 
 onMounted(() => {
   loadRecipe();
@@ -88,15 +93,18 @@ onMounted(() => {
             >
 
             <RouterLink
+              v-if="userStore.user && recipe.user_id === userStore.user.id"
               :to="`/recipe-edit/${recipe.id}`"
               class="btn btn-primary rounded-pill"
-              ><i class="bi bi-pencil-square"></i> Редактировать</RouterLink
             >
+              <i class="bi bi-pencil-square"></i> Редактировать
+            </RouterLink>
 
             <button
+              v-if="userStore.user && recipe.user_id === userStore.user.id"
               class="btn btn-outline-danger rounded-pill"
               type="button"
-              @click="removeRecipe"
+              @click="modalIsOpen = true"
             >
               <i class="bi bi-trash"></i> Удалить
             </button>
@@ -104,8 +112,8 @@ onMounted(() => {
         </section>
       </div>
     </div>
+    <ModalDialog v-model="modalIsOpen" v-model:isDelete="isDelete" />
   </div>
 </template>
-
 
 <style></style>

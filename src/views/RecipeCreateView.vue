@@ -247,7 +247,7 @@ const create = async () => {
                     <div class="col-md-7">
                       <label class="form-label" for="ingName">Ингредиент</label>
                       <input
-                        v-model="ingName"
+                        v-model.trim="ingName"
                         class="form-control"
                         id="ingName"
                         list="ingredientList"

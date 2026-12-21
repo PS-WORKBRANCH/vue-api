@@ -26,7 +26,7 @@ const login = async () => {
   const response = await userStore.login(form.value);
 
   if (response?.token) {
-    router.push("/");
+    router.push("/recipes");
   } else if (response?.errors) {
     errors.value = formatError(response.errors);
   }

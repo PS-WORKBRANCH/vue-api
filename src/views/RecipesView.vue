@@ -1,5 +1,6 @@
 <script setup>
 import { fetchApi } from "@/config";
+import { useUserStore } from "@/stores/user";
 import { computed, onMounted, ref } from "vue";
 
 const recipes = ref([]);

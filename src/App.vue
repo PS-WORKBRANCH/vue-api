@@ -1,6 +1,7 @@
 <script setup>
 import { RouterLink, RouterView, useRouter } from "vue-router";
 import { useUserStore } from "./stores/user";
+import { onMounted } from "vue";
 
 const userStore = useUserStore();
 const router = useRouter();
@@ -13,6 +14,11 @@ const logout = async () => {
     }
   } catch (error) {}
 };
+
+
+onMounted(() => {
+  userStore.getUser();
+});
 </script>
 
 <template>
