@@ -1,7 +1,7 @@
 <script setup>
-import { fetchApi } from "@/config";
+import { fetchApi, newRecipe } from "@/config";
 import { useUserStore } from "@/stores/user";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 
 const recipes = ref([]);
 const response = ref(null);
@@ -110,28 +110,19 @@ const goLast = async () => {
   await loadRecipes(response.value.last_page_url);
 };
 
+watch(newRecipe, async (val) => {
+  if (val) {
+    await loadRecipes();
+    newRecipe.value = false;
+  }
+});
+
 onMounted(async () => {
   await loadRecipes();
 });
 </script>
 
 <template>
-  <div class="toast-item" role="status" aria-live="polite">
-    <div class="d-flex justify-content-between align-items-start gap-3">
-      <div>
-        <div class="small text-secondary">Новый рецепт в каталоге</div>
-        <strong>Крем-суп из тыквы</strong>
-      </div>
-      <button
-        type="button"
-        class="btn btn-sm p-0 border-0"
-        aria-label="Закрыть"
-      >
-        <i class="bi bi-x-lg"></i>
-      </button>
-    </div>
-  </div>
-
   <div class="container page-shell">
     <div class="row g-4 mt-1">
       <div class="col-xl-3">
@@ -225,7 +216,7 @@ onMounted(async () => {
         <div class="row g-4">
           <div class="col-md-6" v-if="recipes" v-for="recipe in recipes">
             <article class="surface-card recipe-card h-100">
-              <img src="@/assets/img/dish-hero.svg" alt="Крем-суп из тыквы" />
+              <img :src="recipe.image_url" :alt="recipe.name" />
               <div class="pt-3">
                 <div
                   class="d-flex justify-content-between align-items-start gap-3 mb-2"

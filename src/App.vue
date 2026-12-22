@@ -1,10 +1,15 @@
 <script setup>
 import { RouterLink, RouterView, useRouter } from "vue-router";
 import { useUserStore } from "./stores/user";
-import { onMounted } from "vue";
+import { onBeforeMount, onUnmounted, ref } from "vue";
+import ToastItem from "./layouts/ToastItem.vue";
+import { newRecipe, WS_URL } from "./config";
 
 const userStore = useUserStore();
 const router = useRouter();
+
+const toast = ref(null);
+let socket = null;
 
 const logout = async () => {
   try {
@@ -15,9 +20,59 @@ const logout = async () => {
   } catch (error) {}
 };
 
-
-onMounted(() => {
+onBeforeMount(() => {
   userStore.getUser();
+
+  socket = new WebSocket(WS_URL);
+
+  socket.addEventListener("open", () => {
+    console.log("✅ Успешно подключено к серверу");
+    socket.send("ping");
+  });
+
+  socket.addEventListener("message", (event) => {
+    console.log("📥 Получено от сервера:", event.data);
+
+    // Игнорируем текстовый ответ "pong", чтобы JSON.parse не падал
+    if (event.data === "pong") {
+      console.log("🎯 Успех! Сервер ответил pong.");
+      return;
+    }
+
+    try {
+      const msg = JSON.parse(event.data);
+      if (msg.type === "recipe.created" || msg.recipe || msg.name) {
+        toast.value = msg.recipe || msg;
+        newRecipe.value = true;
+        setTimeout(() => {
+          toast.value = null;
+        }, 5000);
+      }
+    } catch (e) {
+      // Если сервер прислал название рецепта обычной строкой
+      toast.value = event.data;
+      newRecipe.value = true;
+      setTimeout(() => {
+        toast.value = null;
+      }, 5000);
+    }
+  });
+
+  socket.addEventListener("error", (error) => {
+    console.error("❌ Ошибка WebSocket:", error);
+  });
+
+  socket.addEventListener("close", (event) => {
+    if (event.wasClean) {
+      console.log(`🔒 Соединение чисто закрыто [${event.code}]`);
+    } else {
+      console.error("⚠️ Соединение прервано");
+    }
+  });
+});
+
+onUnmounted(() => {
+  if (socket) socket.close();
 });
 </script>
 
@@ -87,6 +142,9 @@ onMounted(() => {
 
   <RouterView />
 
+  <Teleport to="body">
+    <ToastItem v-model="toast"></ToastItem>
+  </Teleport>
   <footer
     class="site-footer container py-4 d-flex justify-content-between flex-wrap gap-2"
   >

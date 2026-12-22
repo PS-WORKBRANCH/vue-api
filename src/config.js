@@ -1,9 +1,10 @@
 import { ref } from "vue";
 
 export const URL_API = "https://gdjkmfc-m14.prof.ru/api";
+export const WS_URL = "ws://gdjkmfc-m14.prof.ru:8088";
 // export const URL_API = "https://uikrsgsz-m15.prof.ru/api";
 export const userToken = ref(localStorage.getItem("token"));
-
+export const newRecipe = ref(false);
 // tnzjyxmh/ 9BYEYF
 
 export const fetchApi = async (url, data = {}) => {
